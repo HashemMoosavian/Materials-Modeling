@@ -42,7 +42,7 @@ for kk in range(s):
     force2[kk] = ChainForce(method, l1, **params2)[0]
     force3[kk] = ChainForce(method, l1, **params3)[0]
 
-
+plt.style.use(os.path.join(os.path.dirname(__file__), 'science.mplstyle'))
 plt.figure()
 plt.plot( rb, force1, rb, force2, rb, force3)
 plt.ylim(-10, 50)
