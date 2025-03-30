@@ -15,7 +15,7 @@ from scipy.optimize import fsolve, bisect
 from scipy.integrate import quad
 from .chainForce import ChainForce as Force
 
-def Initials_SF8(nn, alpha, N, method):
+def Initials_SF8(nn, alpha, N, method, eta = 0):
     """
     Calculate the initial end-to-end distance of the coil-rod structure in the stress-free state of eight-chain network model.
     
@@ -26,7 +26,7 @@ def Initials_SF8(nn, alpha, N, method):
     - method (str):
         - 'coilrod': Evaluates coil-rod structure with a fixed rod. Refer to coil-rod functions, CRLN2.
         - 'coilrodzip': Evaluates coil-rod structure with zipping. Refer to coil-rod functions, ForceZip.
-    
+    - eta (float): The swelling parameter which is zero for no swelling state.
     For more information, please refer to Eq. (18) in 
     "Moosavian, H. and Tang, T., 2024. A multiscale mechanics model for disordered biopolymer gels containing junction zones with variable length. 
     Journal of the Mechanics and Physics of Solids, 192, p.105792.."
@@ -41,7 +41,7 @@ def Initials_SF8(nn, alpha, N, method):
     else:
         # Define a function for root finding
         def Func(rb):   
-            return rb * Force(method, rb, **params_off)[0]  - 3 
+            return rb * Force(method, rb, **params_off)[0]  - 3 * (1 + eta)
         # Determine upper and lower bounds for root finding
         if Func((N - nn) * alpha) < 0:
             lower = (N-nn) * alpha
