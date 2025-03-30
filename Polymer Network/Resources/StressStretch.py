@@ -8,7 +8,7 @@ import numpy as np
 from .chainForce import ChainForce as Force
 
 
-def Sigma8(lambda_principal_vec, chainmodel, rb0, G, **params):
+def Sigma8(lambda1, lambda2, lambda3, chainmodel, rb0, G, eta, **params):
     
     """
     Calculate the principal stresses for an eight-chain network model and compressible material.
@@ -32,21 +32,25 @@ def Sigma8(lambda_principal_vec, chainmodel, rb0, G, **params):
     - Cauchy (numpy.ndarray): The principal values of the Cauchy stress tensor.
     - First_Piola (numpy.ndarray): The principal values of the first Piola-Kirchhoff tensor (nominal) stress tensor.
     """
-    
-    # Initialize variables
-    sigma = np.zeros(3)
-    # Calculate the deformation parameters
-    J = np.prod(lambda_principal_vec)
-    lambda_ch = np.sqrt(np.sum(lambda_principal_vec**2) / 3)
 
-    # Calculate principal stresses
-    sigma = (lambda_principal_vec**2 * rb0 * Force(rb0 * lambda_ch, chainmodel, **params)[0] / (3 * lambda_ch)) / J + 1 / J
+    # Calculate deformation parameters
+    J = lambda1 * lambda2 * lambda3
+    lambda_ch = np.sqrt((lambda1**2 + lambda2**2 + lambda3**2) / 3)
 
-        
-        
-    Cauchy = G * sigma 
-    First_Piola = sigma * J / lambda_principal_vec
-    
-    
-    return Cauchy, First_Piola
+    # Compute force value once to avoid redundant calls
+    force_val = Force(chainmodel, rb0 * lambda_ch, **params)[0]
+
+    # Compute principal stresses
+    sigma = np.array([
+        (lambda1**2 * rb0 * force_val / (3 * lambda_ch) - (1 + eta)) / J,
+        (lambda2**2 * rb0 * force_val / (3 * lambda_ch)- (1 + eta)) / J,
+        (lambda3**2 * rb0 * force_val / (3 * lambda_ch)- (1 + eta)) / J
+    ])
+
+    # Compute stress tensors
+    sigma1, sigma2, sigma3 = G * sigma
+    P1, P2, P3  = sigma * J / np.array([lambda1, lambda2, lambda3])
+
+    return sigma1, sigma2, sigma3, P1, P2, P3
+
 

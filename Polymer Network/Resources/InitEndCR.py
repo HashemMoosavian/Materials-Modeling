@@ -72,7 +72,7 @@ def Initials_SF8(nn, alpha, N, method):
             
             
             
-        return rb0 , Func(rb0)
+        return rb0
     
 
 
