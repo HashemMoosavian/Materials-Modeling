@@ -1,0 +1,96 @@
+# ---- Notes added in 2026 (not part of the original 2015 input) ----
+# Saved run, sigma = 750 MPa, T = 300 K, large box, 30 ps.
+# NOTE: the original run read a relaxed structure with 21,128 atoms (half-plane at x ~ 11.5-14.3 A)
+# that was not kept. This copy reads restart_large-box.equil instead (half-plane at x ~ 37-40 A).
+# Known issues found in the 2026 review (see review_2026/REVIEW.md): fully periodic y with the load applied to the two
+# layers that meet across that boundary; odd number of (110) layers in y; L_z is not a whole number of
+# [1-21] periods.
+# Original input: Dec 2015 (LAMMPS 15 May 2015). Only file paths were changed.
+# ---- End of 2026 notes; original input follows ----
+
+# Input file for Static Dislocation Tantalum
+
+# --------------- INITIALIZATION ------------------
+clear
+units 		metal
+dimension	3
+boundary	p	p   p      
+atom_style	atomic
+# ------------------ ATOM DEFINITION -------------------
+read_data ../../1_relaxation/restart_large-box.equil
+variable a0 equal 3.3058
+variable Lx equal 35*sqrt(3)*${a0}/2
+variable Ly equal 15.5*sqrt(2)*${a0}/2
+variable Lz equal 20*${a0}*sqrt(6)/3
+variable Lxx1 equal 4*sqrt(3)*${a0}/2
+variable Lxx2 equal 5*sqrt(3)*${a0}/2
+variable Lyy equal 7*${a0}*sqrt(2)/2
+variable LBBx equal 0#2*sqrt(3)*${a0}/2
+variable LBBy equal 0#2*${a0}*sqrt(2)/2
+variable Lzm1 equal .25*${Lz}
+variable Lzm2 equal .75*${Lz}
+variable Lzn1 equal 8.5*${a0}*sqrt(6)/3
+variable Lzn2 equal 12.2*${a0}*sqrt(6)/3
+variable sigma equal 750 #MPa
+variable F equal ${sigma}*${Lx}*${Lz}*10^(-6)*6.241506363
+#variable Lyy2 equal 10*${a0}
+region		sim block 0 ${Lx} -${Ly} ${Ly} 0 ${Lz}
+region		sim0 block 0 ${Lx} -${Ly} ${Ly} ${Lzm1} ${Lzm2}
+region		simbox1 block ${Lxx1} ${Lxx2} -${Ly} 0 0 ${Lz} 
+region		spl block ${LBBx} ${Lx}-${LBBx} -${Ly}+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}  
+region		botsurf block 0 ${Lx} -${Ly} -${Lyy} 0 ${Lz}
+region		upsurf block 0 ${Lx} ${Lyy} ${Ly} 0 ${Lz}
+#create_box	1 sim
+lattice 	bcc ${a0}  orient x 1 1 1 orient y -1 0 1 orient z 1 -2 1
+#create_atoms	1 region sim
+group edge region simbox1
+group pl region spl
+group upsurf1 region upsurf
+group botsurf1 region botsurf
+compute cdf all centro/atom bcc
+
+variable Nu equal count(upsurf1)
+variable Nb equal count(botsurf1)
+variable Fxu equal ${F}/${Nu}
+variable Fxb equal ${F}/${Nb}
+
+#compute cor all property/atom x y 
+#variable theta atom 180*atan2(y,x)/PI
+#variable ss equal v_theta[1]
+#displace_atoms edge move  0 0 1 units lattice
+# ------------------------ FORCE FIELDS -----------------------
+pair_style	eam/fs
+pair_coeff * * ../../potential/Ta1_Ravelo_2013.eam.alloy Ta
+#velocity all create 300.0 4928459 mom yes rot no dist gaussian
+
+
+#------------------------- computation -------------------------
+#compute ss all displace/atom
+#compute splot pl displace/atom
+#----------------------Run Minimization-------------------------
+
+reset_timestep	0
+#timestep 1e-6
+thermo 10
+thermo_style custom step pe lx ly lz temp 
+fix 1 all nvt temp 300.0 300.0 .10
+fix upforce upsurf1 addforce ${Fxu} 0 0 
+fix botforce botsurf1 addforce -${Fxb} 0 0 
+
+#dump 1 pl custom 400 dump.xyz id x y z c_splot[4] c_splot[3] c_splot[2] c_splot[1]
+#dump 1 pl dump.xyz id x y z c_splot[4] c_splot[3] c_splot[2] c_splot[1]
+dump			2  all xyz 10 dumpperfect.xyz 
+dump			3  pl xyz 10 dumppe.xyz
+dump			1 pl custom 10 dumpperfect1.xyz id x y z c_cdf
+dump_modify 1 every 10
+dump_modify 2 every 10
+dump_modify 3 every 10
+#min_style cg
+#minimize 1e-15 1e-15 5000 5000
+run 30000 #start 0 stop 10000
+
+variable N equal count(all)
+print "Total number of atoms = ${N}"
+print "Total number of atoms in upper surface= ${Nu}"
+print "Total number of atoms in bottom surface= ${Nb}"
+print "length of box = ${Lx}"

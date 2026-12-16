@@ -1,0 +1,42 @@
+# Input file for Static Dislocation Tantalum
+
+# --------------- INITIALIZATION ------------------
+clear
+units 		metal
+dimension	3
+boundary	p	p   p      
+atom_style	atomic
+# ------------------ ATOM DEFINITION -------------------
+variable a0 equal 3.3058
+variable Lx equal 15.5*sqrt(3)*${a0}/2
+variable Ly equal 15.5*sqrt(2)*${a0}/2
+variable Lz equal 20*${a0}*sqrt(6)/3
+variable Lxx1 equal 3*sqrt(3)*${a0}/2
+variable Lxx2 equal 4*sqrt(3)*${a0}/2
+variable Lyy equal 7*${a0}*sqrt(2)/2
+variable LBBx equal 0#2*sqrt(3)*${a0}/2
+variable LBBy equal 0#2*${a0}*sqrt(2)/2
+variable Lzm1 equal .25*${Lz}
+variable Lzm2 equal .75*${Lz}
+variable Lzn1 equal 9.5*${a0}*sqrt(6)/3
+variable Lzn2 equal 10.5*${a0}*sqrt(6)/3
+#variable sigma equal 500 #MPa
+#variable F equal ${sigma}*${Lx}*${Lz}*10^(-6)*6.241506363
+#variable Lyy2 equal 10*${a0}
+region		sim block -${Lx} ${Lx} -${Ly} ${Ly} 0 ${Lz}
+region		sim0 block -${Lx} ${Lx} -${Ly} ${Ly} ${Lzm1} ${Lzm2}
+
+region		spl block ${LBBx} ${Lx}-${LBBx} -${Ly}+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}  
+create_box	1 sim
+lattice 	bcc ${a0}  orient x 1 1 1 orient y -1 0 1 orient z 1 -2 1
+create_atoms	1 region sim0
+
+group pl region spl
+# ------------------------ FORCE FIELDS -----------------------
+pair_style	eam/fs
+pair_coeff * * ../potential/Ta1_Ravelo_2013.eam.alloy Ta
+#----------------------Run Minimization-------------------------
+
+dump			1 all custom 10 dumpperfect.xyz id x y z  
+run 0
+write_data data.output

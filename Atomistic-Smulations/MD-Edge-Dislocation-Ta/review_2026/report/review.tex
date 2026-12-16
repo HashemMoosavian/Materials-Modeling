@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\graphicspath{{../figures/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.4em}
+\setlength{\emergencystretch}{3em}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\ok}{\textcolor[HTML]{008a17}{\textbf{OK}}}
+\newcommand{\warn}{\textcolor[HTML]{c97800}{\textbf{Check}}}
+\newcommand{\bad}{\textcolor[HTML]{d03b3b}{\textbf{Problem}}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Review 2026: Edge Dislocation Motion in BCC Tantalum\par}
+\vspace{0.4em}
+{\large What was checked, what was improved, and what is left to do\par}
+\vspace{0.6em}
+Review of the 2015 course project \emph{Modeling Dislocation Motion with Molecular Dynamics}\\
+December 2026
+\end{center}
+
+\noindent\rule{\textwidth}{0.4pt}
+{\small\noindent\textbf{About this document.} This is an AI-assisted review (Claude, December 2026) of the
+original 2015 project. It is \emph{not} part of the original coursework, and it changes none of the original
+results. Those are in \texttt{docs/Report\_EN.pdf} and \texttt{results/plots/}. The raw trajectories
+(about 6\,GB) were not kept, so this review works from the saved input files, \texttt{log.lammps} files,
+relaxed structures, and dislocation positions digitized from the original plot images (about
+$\pm0.5$\,\AA, one point every 0.1\,ps). The scripts that produce every figure and table here are in
+\texttt{review\_2026/analysis/}.\par}
+\noindent\rule{\textwidth}{0.4pt}
+
+\tableofcontents
+
+% =====================================================================
+\section{Summary}
+\begin{itemize}[leftmargin=*]
+\item \textbf{The qualitative picture holds.} The edge dislocation glides on its slip plane, its speed rises
+with stress and stays well below the shear-wave speed of Ta ($\approx20$\,\AA/ps), and the drag
+coefficient $B$ rises with temperature, as phonon drag predicts.
+\item \textbf{The numbers are not reliable.} Periodic boundaries in all three directions, box lengths that
+do not fit the lattice, and an incompletely healed cut all change the stress that actually acts on the
+dislocation. The original values of $B$, $(2.4$--$3.7)\times10^{-4}$\,Pa\,s, are about ten times higher than
+typical MD values for metals and should not be quoted as tantalum's drag coefficient.
+\item \textbf{The velocity--stress chart of the original report cannot be reproduced} from the simulated
+runs. Its stress values are not the ones that were simulated.
+\item \textbf{The project is now organised and documented.} A 6\,GB working folder became a 17\,MB repository
+with working paths, an English report, and reproducible analysis scripts. Section~2 lists what changed.
+\item \textbf{Next step:} rerun with corrected boundary conditions and box sizes (Section~6).
+\end{itemize}
+
+% =====================================================================
+\section{What was done and improved}
+
+\subsection{Repository and documentation}
+\begin{itemize}[leftmargin=*,nosep]
+\item Collected the edge-dislocation work from the original folders into one repository: about 6\,GB down to
+17\,MB. Trajectories, \texttt{.exe} files and duplicates were dropped.
+\item Arranged it by workflow step, one folder each:
+\texttt{1\_relaxation}, \texttt{2\_loading} (one sub-folder per run), \texttt{3\_velocity\_\allowbreak extraction},
+\texttt{potential}, \texttt{results/plots} and \texttt{visualization/vmd}.
+\item Gave files descriptive names, for example:
+  \begin{itemize}[nosep]
+  \item \texttt{new1.txt} $\to$ \texttt{in.relax\_small-box}
+  \item \texttt{Untitled.m} $\to$ \texttt{track\_dislocation.m}
+  \item \texttt{untitled7.jpg} $\to$ \texttt{position\_sigma750\_T100K.jpg}
+  \end{itemize}
+\item Kept one copy of the potential instead of seven, and pointed all inputs to it and to the correct relaxed
+structure. Every path was checked to resolve, and every box size to match the structure it reads.
+\item Added a clearly marked 2026 header to each input stating its purpose and known issues; the original
+lines are unchanged.
+\item Wrote a README, a \texttt{.gitignore} and a list of open items.
+\item Translated the Persian report into English (\texttt{docs/Report\_EN.pdf}). The results are unchanged;
+equation typos were corrected and the EAM potential actually used is named (Section~5.3).
+\end{itemize}
+
+\subsection{New analysis}
+\begin{itemize}[leftmargin=*,nosep]
+\item \texttt{mdtools.py}: reads LAMMPS data and log files and computes the centro-symmetry parameter with
+periodic boundaries. It is used to inspect the relaxed structures (Fig.~\ref{fig:structure}).
+\item \texttt{digitize\_plots.py}: recovers the dislocation position $X_c(t)$ from the 12 original MATLAB plot
+images, about 1\,500 points in total, since the trajectories are gone.
+\item \texttt{make\_figures.py}: fits steady velocities, recomputes $B$, and draws Figs.~\ref{fig:structure}--\ref{fig:thermo}.
+\end{itemize}
+
+% =====================================================================
+\section{Assessment of the simulation settings}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{3.3cm} p{3.9cm} X l@{}}
+\toprule
+Setting & Used & Comment & Verdict\\
+\midrule
+Potential & Ravelo 2013 EAM & a well-tested Ta potential & \ok\\
+Orientation & $[111]/[\bar101]/[1\bar21]$ & standard for an $a/2\langle111\rangle\{110\}$ edge dislocation; axes mutually perpendicular & \ok\\
+Burgers vector & 2.863\,\AA & $a_0\sqrt3/2$ & \ok\\
+Force-to-stress conversion & $F=\sigma L_xL_z\times6.2415\times10^{-6}$ & unit conversion checked & \ok\\
+Time step & 1\,fs & & \ok\\
+Stress range & 150--750\,MPa & sensible & \ok\\
+Core tracking & CSP $4<P<6$\,\AA$^2$ & reasonable; the window is arbitrary & \ok\\
+Lattice constant & 3.3058\,\AA, fixed box & should be the potential's own value at each $T$; pressure was not logged & \warn\\
+Thermostat & Nos\'e--Hoover, all atoms & 0.1\,ps damping is fine; 100\,ps in one run; every run starts near 150\,K & \warn\\
+Run length & 5--20\,ps & several runs never reach a steady velocity & \warn\\
+Boundaries & \texttt{p p p} & load applied across the periodic $y$ boundary & \bad\\
+Box size in $y$, $z$ & 31 (110) layers; 6.67 periods & both leave planar faults & \bad\\
+Dislocation creation & half-plane deleted in a fixed periodic box & the cut does not fully close & \bad\\
+\bottomrule
+\end{tabularx}
+\caption{Simulation settings, checked against the input files.}
+\end{table}
+
+% =====================================================================
+\section{Results: original against re-analysis}
+
+\subsection{Dislocation position and velocity}
+Fig.~\ref{fig:pos} shows all twelve position curves on common axes. The steady velocity is the robust
+(Theil--Sen) slope of the second half of each curve. The 750\,MPa, 300\,K curve is cut at 8.6\,ps, where the
+core crosses the periodic $x$ boundary.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig2_position_vs_time.png}
+\caption{Dislocation position against time, digitized from the original plots. Lines: fits over the second half of each run.}
+\label{fig:pos}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\sigma$ (MPa) & $T$ (K) & $v$ (\AA/ps) & 95\,\% range & fit window (ps) & run length (ps)\\
+\midrule
+150 & 100 & 0.24 & $-$0.09 -- 0.92 & 2.5--4.9 & 4.9\\
+300 & 100 & 2.25 & 2.10 -- 2.42 & 5.0--9.9 & 9.9\\
+500 & 100 & 7.20 & 7.10 -- 7.30 & 7.4--14.9 & 14.9\\
+750 & 100 & 8.86 & 8.70 -- 9.02 & 6.0--11.9 & 11.9\\
+150 & 300 & 3.54 & 3.40 -- 3.69 & 10.1--19.9 & 19.9\\
+300 & 300 & 5.65 & 5.54 -- 5.74 & 10.0--19.9 & 19.9\\
+500 & 300 & 7.39 & 7.13 -- 7.79 & 7.5--14.9 & 14.9\\
+750 & 300 & 6.62 & 6.23 -- 7.01 & 0.1--8.6 & 8.9\\
+150 & 500 & 3.36 & 3.00 -- 3.64 & 10.0--19.9 & 19.9\\
+300 & 500 & 5.29 & 5.08 -- 5.46 & 10.0--19.8 & 19.8\\
+500 & 500 & 5.37 & 4.66 -- 6.13 & 6.0--11.9 & 11.9\\
+750 & 500 & 7.18 & 6.06 -- 8.27 & 6.0--11.9 & 11.9\\
+\bottomrule
+\end{tabular}
+\caption{Steady velocities from the re-analysis (\texttt{data/velocities.csv}). 1\,\AA/ps = 100\,m/s.}
+\label{tab:v}
+\end{table}
+
+\subsection{Velocity against stress}
+The original report's chart places its points at 240, 350, 440, 450, 650, 700 and 710\,MPa, but only 150, 300,
+500 and 750\,MPa were simulated. Its velocities also differ from those in the position plots, most at
+300\,K (Fig.~\ref{fig:vs}). How the chart was produced could not be reconstructed.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig3_velocity_vs_stress.png}
+\caption{Steady velocity against applied stress: re-analysis (filled, 95\,\% range) and the original chart (open).}
+\label{fig:vs}
+\end{figure}
+
+\subsection{Drag coefficient}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$T$ (K) & original report & original chart, refitted & re-analysis\\
+\midrule
+100 & $2.37\times10^{-4}$ & $2.34\times10^{-4}$ & $(1.8\pm0.3)\times10^{-4}$\\
+300 & $2.92\times10^{-4}$ & $3.05\times10^{-4}$ & $(3.5\pm1.9)\times10^{-4}$\\
+500 & $3.67\times10^{-4}$ & $4.17\times10^{-4}$ & $(4.5\pm1.1)\times10^{-4}$\\
+\bottomrule
+\end{tabular}
+\caption{Drag coefficient $B=b\,d\sigma/dv$ in Pa\,s. The middle column confirms that the original numbers
+follow from the original chart; the arithmetic was right. The re-analysis uses the velocities of
+Table~\ref{tab:v}. All three share the setup problems of Section~5, so none is a corrected value.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{fig4_drag_coefficient.png}
+\caption{Drag coefficient against temperature (error bars: one standard error of the slope).}
+\label{fig:B}
+\end{figure}
+
+% =====================================================================
+\section{Findings}
+
+\subsection{Simulation setup}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The load is applied across a periodic boundary.} The loaded top and bottom layers are neighbours
+across the periodic $y$ boundary, only 1.4\,\AA{} apart in $y$. The opposing forces mostly shear that
+interface, and the crystal that holds the dislocation carries only part of the nominal stress. The usual setup
+is periodic in $x$ and $z$, with free surfaces or rigid blocks in $y$~\cite{osetsky}.
+\item \textbf{There is an odd number of (110) layers in $y$} (31 in the large box, 15 in the small one). The $ABAB$
+stacking breaks at the boundary and leaves a faulted interface exactly where the load is applied
+(Fig.~\ref{fig:structure}a, c).
+\item \textbf{$L_z$ is not a whole number of lattice periods.} $L_z = 54.0$\,\AA{} is 6.67 periods of $a_0\sqrt6$. The
+resulting fault plane crosses the dislocation line, and about 50\,\% of the atoms beside it are
+defective (Fig.~\ref{fig:structure}b).
+\item \textbf{The cut left by the removed half-plane did not close.} A band of defective atoms runs from the core
+to the bottom of the box (Fig.~\ref{fig:structure}a).
+\item \textbf{The saved 500\,MPa run was not at 300\,K.} Its thermostat damping was 100\,ps, and the logged
+temperature stays at 150--200\,K (Fig.~\ref{fig:thermo}). Every run also starts near 150\,K, because velocities
+were assigned before minimization.
+\item \textbf{The saved inputs do not match the plotted runs.} The plotted dislocations travel past 72\,\AA, which
+is longer than the small box, so those runs used the large box with the half-plane at $x\approx10$\,\AA. Only
+\texttt{sigma150\_T300K} matches. No inputs were kept for the 100\,K and 500\,K runs, or for the relaxed
+structure (21\,128 atoms) of the large-box 750\,MPa run.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig1_relaxed_structure.png}
+\caption{Relaxed structure of the large-box runs (\texttt{2\_loading/sigma150\_T300K/restart.equil}), with atoms
+coloured by centro-symmetry. (a)~Central slab: the core, the faulted $y$ boundary, and the band along the
+removed half-plane. (b,~c)~Fraction of defective atoms along $z$ and along $y$.}
+\label{fig:structure}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig5_temperature_from_logs.png}
+\caption{Temperature in the three saved loading runs, from \texttt{log.lammps}.}
+\label{fig:thermo}
+\end{figure}
+
+\subsection{Results and analysis}
+\begin{enumerate}[leftmargin=*,resume]
+\item \textbf{The velocity--stress chart does not match the runs} (Section~4.2).
+\item \textbf{Several runs had not reached a steady state.} At 150\,MPa (300 and 500\,K) and 300\,MPa (100\,K)
+the curves still bend upward at the end of the run, so these velocities are lower bounds.
+\item \textbf{At low stress, the hotter runs are faster.} At 150\,MPa the velocity is 0.24, 3.5 and 3.4\,\AA/ps
+at 100, 300 and 500\,K. Pure phonon drag would make hotter runs \emph{slower}. This points to thermally
+activated motion past obstacles, probably the planar faults of items~2--3. At low stress the runs therefore
+measure pinning, not drag, and a single $B$ fitted over all stresses mixes the two regimes.
+\item \textbf{The motion is delayed too long.} At low stress the dislocation waits 5--10\,ps before it moves,
+whereas a dislocation accelerates in about 1\,ps and the stress crosses the box in about 2\,ps. Part of the
+delay is the initial temperature dip, and part is the load being taken up at the faulted boundary.
+\item \textbf{$B$ is about ten times too high.} MD drag coefficients for metals near room temperature are usually
+of order $10^{-5}$\,Pa\,s. With such a value, 150\,MPa would drive the dislocation at about 10\,\AA/ps, not
+0.2--3.5\,\AA/ps. Items~1--4 all lower the effective stress, which inflates $B$. No published Ta-specific value
+was checked.
+\end{enumerate}
+
+\subsection{Corrections in the English translation of the report}
+\begin{itemize}[leftmargin=*,nosep]
+\item The potential section described only Lennard-Jones; the EAM potential that was actually used is now described.
+\item Euler update: $v(t+\Delta t)=v(t)+\frac{\Delta t}{2m}+\frac1{3!}f(t)$ was corrected to $v(t+\Delta t)=v(t)+\Delta t\,f(t)/m$.
+\item Truncation orders: backward Taylor expansion $O(\Delta t^3)$, not $O(\Delta t^4)$; central-difference velocity $O(\Delta t^2)$, not $O(\Delta t^3)$.
+\item The Maxwell--Boltzmann density symbol is $\rho(v_{ix})$; the original printed $\Delta(v_{ix})$.
+\item Rigid rotation is measured by the angular momentum $\vect{L}=\sum m_i\,\vect{r}'_i\times\vect{v}_i$; the original printed $\sum\vect{V}_i\times\vect{r}'_i$.
+\item Duplicate equation and section numbers were removed.
+\end{itemize}
+
+% =====================================================================
+\section{What is left to do}
+
+\subsection{Rerun with a corrected setup}
+\begin{enumerate}[leftmargin=*,nosep]
+\item \textbf{Boundaries:} \texttt{boundary p s p} (or \texttt{p f p}), with the top and bottom few layers as rigid
+blocks loaded by force or displacement~\cite{osetsky}.
+\item \textbf{Box sizes that fit the lattice:} an even number of (110) layers in $y$ (e.g.\ 32 layers,
+74.8\,\AA) and a whole number of $a_0\sqrt6$ periods in $z$ (e.g.\ 8 periods, 64.8\,\AA).
+\item \textbf{Dislocation:} build it from its displacement field, or remove the half-plane and rescale the
+upper and lower halves by $\pm b/2$ along $x$; check with CSP that only a compact core remains.
+\item \textbf{Lattice constant:} use the potential's equilibrium value at each temperature, and log the pressure
+after equilibration (it should be close to zero).
+\item \textbf{Temperature:} assign velocities after minimization, equilibrate before loading, and use
+$T_\text{damp}\approx0.1$\,ps, or thermostat only atoms far from the glide plane.
+\item \textbf{Run length and output:} run until $X_c(t)$ is linear for at least 10\,ps; dump unwrapped coordinates
+(\texttt{xu}) and a reduced core trajectory.
+\item \textbf{Bookkeeping:} keep the input, the log and the reduced trajectory of every run, with $\sigma$ and $T$ in
+the folder name.
+\end{enumerate}
+
+\subsection{Analysis}
+\begin{enumerate}[leftmargin=*,nosep,resume]
+\item Fit $B$ only in the linear, drag-controlled regime (high stress). Treat the low-stress, thermally activated regime separately.
+\item Report uncertainties: repeat each condition with 2--3 random seeds.
+\item Compare $B(T)$ with published MD values for tantalum edge dislocations and with phonon-drag theory.
+\item Make every loading input write the dump format that \texttt{track\_dislocation.m} expects, or port the tracker to Python.
+\end{enumerate}
+
+\subsection{Other open items}
+\begin{enumerate}[leftmargin=*,nosep,resume]
+\item Recreate the missing inputs: the 100\,K and 500\,K runs, and the relaxed structure of the large-box 750\,MPa run.
+\item Finish the screw-dislocation setup in \texttt{screw\_dislocation\_wip/}.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{osetsky} Yu.~N. Osetsky and D.~J. Bacon, ``An atomic-level model for studying the dynamics of edge
+dislocations in metals,'' \emph{Modelling Simul.\ Mater.\ Sci.\ Eng.} 11, 427--446 (2003).
+\bibitem{ravelo} R. Ravelo, T.~C. Germann, O. Guerrero, Q. An and B.~L. Holian, ``Shock-induced plasticity in
+tantalum single crystals: interatomic potentials and large-scale molecular-dynamics simulations,''
+\emph{Phys.\ Rev.\ B} 88, 134101 (2013).
+\bibitem{kelchner} C.~L. Kelchner, S.~J. Plimpton and J.~C. Hamilton, ``Dislocation nucleation and defect
+structure during surface indentation,'' \emph{Phys.\ Rev.\ B} 58, 11085 (1998).
+\end{thebibliography}
+
+\end{document}

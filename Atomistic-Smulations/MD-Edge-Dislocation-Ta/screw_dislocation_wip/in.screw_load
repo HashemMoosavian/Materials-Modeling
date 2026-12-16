@@ -1,0 +1,81 @@
+# Input file for Static Dislocation Tantalum
+
+# --------------- INITIALIZATION ------------------
+clear
+units 		metal
+dimension	3
+boundary	p	p   p      
+atom_style	atomic
+# ------------------ ATOM DEFINITION -------------------
+read_data data.txt
+variable a0 equal 3.3058
+variable Lx equal 15*${a0}
+variable Ly equal 10*${a0}
+variable Lz equal 10*${a0}
+variable Lxx1 equal 15*${a0}
+variable Lxx2 equal 16*${a0}
+variable Lyy equal ${Ly}-${a0}
+variable LBB equal 2*${a0}
+variable sigma equal 500 #MPa
+variable F equal ${sigma}*${Lx}*${Lz}*10^(-6)*6.241506363
+#variable Lyy2 equal 10*${a0}
+region		sim block 0 ${Lx} -${Ly} ${Ly} 0 ${Lz}
+region		simbox1 block ${Lxx1} ${Lxx2} -${Ly} 0 0 ${Lz} 
+region		spl block ${LBB} ${Lx}-${LBB} -${Ly}+${LBB} ${Ly}-${LBB} 15. 18.
+region		botsurf block 0 ${Lx} -${Ly} -${Lyy} 0 ${Lz}
+region		upsurf block 0 ${Lx} ${Lyy} ${Ly} 0 ${Lz}
+#create_box	1 sim
+lattice 	bcc ${a0}  orient x 1 1 1 orient y -1 0 1 orient z 1 -2 1
+#create_atoms	1 region sim
+#create_atoms 1 region sim2
+group edge region simbox1
+#delete_atoms group edge
+group pl region spl
+group upsurf1 region upsurf
+group botsurf1 region botsurf
+compute cdf all centro/atom bcc
+#write_data
+variable Nu equal count(upsurf1)
+variable Nb equal count(botsurf1)
+variable Fxu equal ${F}/${Nu}
+variable Fxb equal ${F}/${Nb}
+#compute cor all property/atom x y 
+#variable theta atom 180*atan2(y,x)/PI
+#variable ss equal v_theta[1]
+#displace_atoms edge move  0 0 1 units lattice
+# ------------------------ FORCE FIELDS -----------------------
+pair_style	eam/fs
+pair_coeff * * ../potential/Ta1_Ravelo_2013.eam.alloy Ta
+velocity all create 300.0 4928459 mom yes rot no dist gaussian
+#fix upforce upsurf1 addforce ${Fxu} 0 0
+#fix botforce botsurf1 addforce -${Fxb} 0 0
+fix 1 all nvt temp 300.0 300.0 100.0
+#------------------------- computation -------------------------
+#compute ss all displace/atom
+#compute splot pl displace/atom
+#----------------------Run Minimization-------------------------
+
+reset_timestep	0
+
+thermo 10
+thermo_style custom step pe lx ly lz temp 
+
+#dump 1 pl custom 400 dump.xyz id x y z c_splot[4] c_splot[3] c_splot[2] c_splot[1]
+#dump 1 pl dump.xyz id x y z c_splot[4] c_splot[3] c_splot[2] c_splot[1]
+#dump			1 all xyz 10 dumpperfect.xyz 
+dump			1 all custom 10 dumpperfect.xyz id x y z  
+#dump_modify 1 every 10
+
+min_style cg
+minimize 1e-15 1e-15 5000 5000
+run 0
+#variable eatom atom " 1.5< c_cdf <= 10.0"
+#group hienergy variable eatom
+#dump 1 hienergy custom 20  disloc.xyz x y z
+#run 100 start 0 stop 10000
+#run 0
+variable N equal count(all)
+print "Total number of atoms = ${N}"
+print "Total number of atoms in upper surface= ${Nu}"
+print "Total number of atoms in bottom surface= ${Nb}"
+write_data data.output

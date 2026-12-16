@@ -1,0 +1,196 @@
+LAMMPS (15 May 2015-ICMS)
+WARNING: OMP_NUM_THREADS environment is not set. (../comm.cpp:89)
+  using 1 OpenMP thread(s) per MPI task
+# Input file for Static Dislocation Tantalum
+
+# --------------- INITIALIZATION ------------------
+clear
+WARNING: OMP_NUM_THREADS environment is not set. (../comm.cpp:89)
+  using 1 OpenMP thread(s) per MPI task
+units 		metal
+dimension	3
+boundary	p	p   p
+atom_style	atomic
+# ------------------ ATOM DEFINITION -------------------
+read_data restart.equil
+  orthogonal box = (0 -36.2321 0) to (100.202 36.2321 53.9835)
+  1 by 1 by 1 MPI processor grid
+  reading atoms ...
+  21121 atoms
+  reading velocities ...
+  21121 velocities
+variable a0 equal 3.3058
+variable Lx equal 35*sqrt(3)*${a0}/2
+variable Lx equal 35*sqrt(3)*3.3058/2
+variable Ly equal 15.5*sqrt(2)*${a0}/2
+variable Ly equal 15.5*sqrt(2)*3.3058/2
+variable Lz equal 20*${a0}*sqrt(6)/3
+variable Lz equal 20*3.3058*sqrt(6)/3
+variable Lxx1 equal 13*sqrt(3)*${a0}/2
+variable Lxx1 equal 13*sqrt(3)*3.3058/2
+variable Lxx2 equal 14*sqrt(3)*${a0}/2
+variable Lxx2 equal 14*sqrt(3)*3.3058/2
+variable Lyy equal 7*${a0}*sqrt(2)/2
+variable Lyy equal 7*3.3058*sqrt(2)/2
+variable LBBx equal 2*sqrt(3)*${a0}/2
+variable LBBx equal 2*sqrt(3)*3.3058/2
+variable LBBy equal 3*${a0}*sqrt(2)/2
+variable LBBy equal 3*3.3058*sqrt(2)/2
+variable Lzm1 equal .25*${Lz}
+variable Lzm1 equal .25*53.9834879446175
+variable Lzm2 equal .75*${Lz}
+variable Lzm2 equal .75*53.9834879446175
+variable Lzn1 equal 10.77*${a0}*sqrt(6)/3
+variable Lzn1 equal 10.77*3.3058*sqrt(6)/3
+variable Lzn2 equal 12.25*${a0}*sqrt(6)/3
+variable Lzn2 equal 12.25*3.3058*sqrt(6)/3
+variable sigma equal 150 #MPa
+variable F equal ${sigma}*${Lx}*${Lz}*10^(-6)*6.241506363
+variable F equal 150*${Lx}*${Lz}*10^(-6)*6.241506363
+variable F equal 150*100.201737294071*${Lz}*10^(-6)*6.241506363
+variable F equal 150*100.201737294071*53.9834879446175*10^(-6)*6.241506363
+#variable Lyy2 equal 10*${a0}
+region		sim block 0 ${Lx} -${Ly} ${Ly} 0 ${Lz}
+region		sim block 0 100.201737294071 -${Ly} ${Ly} 0 ${Lz}
+region		sim block 0 100.201737294071 -36.2320807573206 ${Ly} 0 ${Lz}
+region		sim block 0 100.201737294071 -36.2320807573206 36.2320807573206 0 ${Lz}
+region		sim block 0 100.201737294071 -36.2320807573206 36.2320807573206 0 53.9834879446175
+region		sim0 block 0 ${Lx} -${Ly} ${Ly} ${Lzm1} ${Lzm2}
+region		sim0 block 0 100.201737294071 -${Ly} ${Ly} ${Lzm1} ${Lzm2}
+region		sim0 block 0 100.201737294071 -36.2320807573206 ${Ly} ${Lzm1} ${Lzm2}
+region		sim0 block 0 100.201737294071 -36.2320807573206 36.2320807573206 ${Lzm1} ${Lzm2}
+region		sim0 block 0 100.201737294071 -36.2320807573206 36.2320807573206 13.4958719861544 ${Lzm2}
+region		sim0 block 0 100.201737294071 -36.2320807573206 36.2320807573206 13.4958719861544 40.4876159584631
+region		simbox1 block ${Lxx1} ${Lxx2} -${Ly} 0 0 ${Lz}
+region		simbox1 block 37.2177881377978 ${Lxx2} -${Ly} 0 0 ${Lz}
+region		simbox1 block 37.2177881377978 40.0806949176284 -${Ly} 0 0 ${Lz}
+region		simbox1 block 37.2177881377978 40.0806949176284 -36.2320807573206 0 0 ${Lz}
+region		simbox1 block 37.2177881377978 40.0806949176284 -36.2320807573206 0 0 53.9834879446175
+region		spl block ${LBBx} ${Lx}-${LBBx} -${Ly}+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 5.72581355966119 ${Lx}-${LBBx} -${Ly}+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 5.72581355966119 100.201737294071-${LBBx} -${Ly}+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 5.72581355966119 100.201737294071-5.72581355966119 -${Ly}+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 5.72581355966119 100.201737294071-5.72581355966119 -36.2320807573206+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 5.72581355966119 100.201737294071-5.72581355966119 -36.2320807573206+7.01266079173947 ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 5.72581355966119 100.201737294071-5.72581355966119 -36.2320807573206+7.01266079173947 36.2320807573206-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 5.72581355966119 100.201737294071-5.72581355966119 -36.2320807573206+7.01266079173947 36.2320807573206-7.01266079173947 ${Lzn1} ${Lzn2}
+region		spl block 5.72581355966119 100.201737294071-5.72581355966119 -36.2320807573206+7.01266079173947 36.2320807573206-7.01266079173947 29.0701082581765 ${Lzn2}
+region		spl block 5.72581355966119 100.201737294071-5.72581355966119 -36.2320807573206+7.01266079173947 36.2320807573206-7.01266079173947 29.0701082581765 33.0648863660782
+region		botsurf block 0 ${Lx} -${Ly} -${Lyy} 0 ${Lz}
+region		botsurf block 0 100.201737294071 -${Ly} -${Lyy} 0 ${Lz}
+region		botsurf block 0 100.201737294071 -36.2320807573206 -${Lyy} 0 ${Lz}
+region		botsurf block 0 100.201737294071 -36.2320807573206 -16.3628751807254 0 ${Lz}
+region		botsurf block 0 100.201737294071 -36.2320807573206 -16.3628751807254 0 53.9834879446175
+region		upsurf block 0 ${Lx} ${Lyy} ${Ly} 0 ${Lz}
+region		upsurf block 0 100.201737294071 ${Lyy} ${Ly} 0 ${Lz}
+region		upsurf block 0 100.201737294071 16.3628751807254 ${Ly} 0 ${Lz}
+region		upsurf block 0 100.201737294071 16.3628751807254 36.2320807573206 0 ${Lz}
+region		upsurf block 0 100.201737294071 16.3628751807254 36.2320807573206 0 53.9834879446175
+#create_box	1 sim
+lattice 	bcc ${a0}  orient x 1 1 1 orient y -1 0 1 orient z 1 -2 1
+lattice 	bcc 3.3058  orient x 1 1 1 orient y -1 0 1 orient z 1 -2 1
+Lattice spacing in x,y,z = 5.72581 4.67511 5.39835
+#create_atoms	1 region sim
+group edge region simbox1
+278 atoms in group edge
+group pl region spl
+1475 atoms in group pl
+group upsurf1 region upsurf
+5870 atoms in group upsurf1
+group botsurf1 region botsurf
+5702 atoms in group botsurf1
+compute cdf all centro/atom bcc
+
+variable Nu equal count(upsurf1)
+variable Nb equal count(botsurf1)
+variable Fxu equal ${F}/${Nu}
+variable Fxu equal 5.06427020518639/${Nu}
+variable Fxu equal 5.06427020518639/5870
+variable Fxb equal ${F}/${Nb}
+variable Fxb equal 5.06427020518639/${Nb}
+variable Fxb equal 5.06427020518639/5702
+
+#compute cor all property/atom x y
+#variable theta atom 180*atan2(y,x)/PI
+#variable ss equal v_theta[1]
+#displace_atoms edge move  0 0 1 units lattice
+# ------------------------ FORCE FIELDS -----------------------
+pair_style	eam/fs
+pair_coeff * * Ta1_Ravelo_2013.eam.alloy Ta
+#velocity all create 300.0 4928459 mom yes rot no dist gaussian
+
+
+#------------------------- computation -------------------------
+#compute ss all displace/atom
+#compute splot pl displace/atom
+compute 1 pl stress/atom NULL
+#----------------------Run Minimization-------------------------
+
+reset_timestep	0
+#timestep 1e-6
+thermo 10
+thermo_style custom step pe lx ly lz temp
+fix 1 all nvt temp 300.0 300.0 .10
+fix upforce upsurf1 addforce ${Fxu} 0 0
+fix upforce upsurf1 addforce 0.000862737684018124 0 0
+fix botforce botsurf1 addforce -${Fxb} 0 0
+fix botforce botsurf1 addforce -0.000888156823077234 0 0
+
+#dump 1 pl custom 400 dump.xyz id x y z c_splot[4] c_splot[3] c_splot[2] c_splot[1]
+#dump 1 pl dump.xyz id x y z c_splot[4] c_splot[3] c_splot[2] c_splot[1]
+dump			2  all xyz 10 dumpperfect.xyz
+dump			3  pl xyz 10 dumppe.xyz
+dump			1 pl custom 10 dumpperfect1.xyz id x y z c_1[1] c_1[2] c_1[4]
+dump_modify 1 every 10
+dump_modify 2 every 10
+dump_modify 3 every 10
+#min_style cg
+#minimize 1e-15 1e-15 5000 5000
+run 20 #start 0 stop 10000
+Neighbor list info ...
+  2 neighbor list requests
+  update every 1 steps, delay 10 steps, check yes
+  master list distance cutoff = 7.3
+Memory usage per processor = 17.9855 Mbytes
+Step PotEng Lx Ly Lz Temp 
+       0   -170103.62    100.20174    72.464162    53.983488          300 
+      10   -170070.38    100.20174    72.464162    53.983488    287.84464 
+      20   -169976.98    100.20174    72.464162    53.983488     253.9071 
+
+Loop time of 0.838047 on 1 procs for 20 steps with 21121 atoms
+102.4% CPU use with 1 MPI tasks x 1 OpenMP threads
+Performance: 2.062 ns/day  11.640 hours/ns  23.865 timesteps/s
+
+MPI task timings breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.66104    | 0.66104    | 0.66104    |   0.0 | 78.88
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.0020003  | 0.0020003  | 0.0020003  |   0.0 |  0.24
+Output  | 0.15301    | 0.15301    | 0.15301    |   0.0 | 18.26
+Modify  | 0.02       | 0.02       | 0.02       |   0.0 |  2.39
+Other   |            | 0.002      |            |       |  0.24
+
+Nlocal:    21121 ave 21121 max 21121 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:    15389 ave 15389 max 15389 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:    880204 ave 880204 max 880204 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+FullNghs:  0 ave 0 max 0 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 880204
+Ave neighs/atom = 41.6744
+Neighbor list builds = 0
+Dangerous builds = 0
+
+variable N equal count(all)
+print "Total number of atoms = ${N}"
+Total number of atoms = 21121
+print "Total number of atoms in upper surface= ${Nu}"
+Total number of atoms in upper surface= 5870
+print "Total number of atoms in bottom surface= ${Nb}"
+Total number of atoms in bottom surface= 5702
+print "length of box = ${Lx}"
+length of box = 100.201737294071

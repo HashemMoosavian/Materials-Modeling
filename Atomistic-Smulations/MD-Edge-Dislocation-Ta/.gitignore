@@ -1,0 +1,27 @@
+# LAMMPS outputs (large trajectory files)
+dump*.xyz
+exp.xyz
+data.output
+data.txt
+restart.*
+!2_loading/sigma150_T300K/restart.equil
+# MATLAB autosave
+*.asv
+# OS / binaries
+.DS_Store
+._*
+*.exe
+# analysis caches
+__pycache__/
+review_2026/data/*.npy
+# LaTeX build files
+docs/report_en/*.aux
+docs/report_en/*.log
+docs/report_en/*.out
+docs/report_en/*.toc
+docs/report_en/*.pdf
+review_2026/report/*.aux
+review_2026/report/*.log
+review_2026/report/*.out
+review_2026/report/*.toc
+review_2026/report/*.pdf
