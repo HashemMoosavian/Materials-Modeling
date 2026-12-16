@@ -1,0 +1,296 @@
+LAMMPS (15 May 2015-ICMS)
+WARNING: OMP_NUM_THREADS environment is not set. (../comm.cpp:89)
+  using 1 OpenMP thread(s) per MPI task
+# Input file for Static Dislocation Tantalum
+
+# --------------- INITIALIZATION ------------------
+clear
+WARNING: OMP_NUM_THREADS environment is not set. (../comm.cpp:89)
+  using 1 OpenMP thread(s) per MPI task
+units 		metal
+dimension	3
+boundary	p	p   p
+atom_style	atomic
+# ------------------ ATOM DEFINITION -------------------
+variable a0 equal 3.3058
+variable Lx equal 35*sqrt(3)*${a0}/2
+variable Lx equal 35*sqrt(3)*3.3058/2
+variable Ly equal 15.5*sqrt(2)*${a0}/2
+variable Ly equal 15.5*sqrt(2)*3.3058/2
+variable Lz equal 20*${a0}*sqrt(6)/3
+variable Lz equal 20*3.3058*sqrt(6)/3
+variable Lxx1 equal 13*sqrt(3)*${a0}/2
+variable Lxx1 equal 13*sqrt(3)*3.3058/2
+variable Lxx2 equal 14*sqrt(3)*${a0}/2
+variable Lxx2 equal 14*sqrt(3)*3.3058/2
+variable Lyy equal 7*${a0}*sqrt(2)/2
+variable Lyy equal 7*3.3058*sqrt(2)/2
+variable LBBx equal 0#2*sqrt(3)*${a0}/2
+variable LBBy equal 0#2*${a0}*sqrt(2)/2
+variable Lzm1 equal .25*${Lz}
+variable Lzm1 equal .25*53.9834879446175
+variable Lzm2 equal .75*${Lz}
+variable Lzm2 equal .75*53.9834879446175
+variable Lzn1 equal 9.5*${a0}*sqrt(6)/3
+variable Lzn1 equal 9.5*3.3058*sqrt(6)/3
+variable Lzn2 equal 10.5*${a0}*sqrt(6)/3
+variable Lzn2 equal 10.5*3.3058*sqrt(6)/3
+#variable sigma equal 500 #MPa
+#variable F equal ${sigma}*${Lx}*${Lz}*10^(-6)*6.241506363
+#variable Lyy2 equal 10*${a0}
+region		sim block 0 ${Lx} -${Ly} ${Ly} 0 ${Lz}
+region		sim block 0 100.201737294071 -${Ly} ${Ly} 0 ${Lz}
+region		sim block 0 100.201737294071 -36.2320807573206 ${Ly} 0 ${Lz}
+region		sim block 0 100.201737294071 -36.2320807573206 36.2320807573206 0 ${Lz}
+region		sim block 0 100.201737294071 -36.2320807573206 36.2320807573206 0 53.9834879446175
+region		sim0 block 0 ${Lx} -${Ly} ${Ly} ${Lzm1} ${Lzm2}
+region		sim0 block 0 100.201737294071 -${Ly} ${Ly} ${Lzm1} ${Lzm2}
+region		sim0 block 0 100.201737294071 -36.2320807573206 ${Ly} ${Lzm1} ${Lzm2}
+region		sim0 block 0 100.201737294071 -36.2320807573206 36.2320807573206 ${Lzm1} ${Lzm2}
+region		sim0 block 0 100.201737294071 -36.2320807573206 36.2320807573206 13.4958719861544 ${Lzm2}
+region		sim0 block 0 100.201737294071 -36.2320807573206 36.2320807573206 13.4958719861544 40.4876159584631
+region		simbox1 block ${Lxx1} ${Lxx2} -${Ly} 0 0 ${Lz}
+region		simbox1 block 37.2177881377978 ${Lxx2} -${Ly} 0 0 ${Lz}
+region		simbox1 block 37.2177881377978 40.0806949176284 -${Ly} 0 0 ${Lz}
+region		simbox1 block 37.2177881377978 40.0806949176284 -36.2320807573206 0 0 ${Lz}
+region		simbox1 block 37.2177881377978 40.0806949176284 -36.2320807573206 0 0 53.9834879446175
+region		spl block ${LBBx} ${Lx}-${LBBx} -${Ly}+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 0 ${Lx}-${LBBx} -${Ly}+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 0 100.201737294071-${LBBx} -${Ly}+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 0 100.201737294071-0 -${Ly}+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 0 100.201737294071-0 -36.2320807573206+${LBBy} ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 0 100.201737294071-0 -36.2320807573206+0 ${Ly}-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 0 100.201737294071-0 -36.2320807573206+0 36.2320807573206-${LBBy} ${Lzn1} ${Lzn2}
+region		spl block 0 100.201737294071-0 -36.2320807573206+0 36.2320807573206-0 ${Lzn1} ${Lzn2}
+region		spl block 0 100.201737294071-0 -36.2320807573206+0 36.2320807573206-0 25.6421567736933 ${Lzn2}
+region		spl block 0 100.201737294071-0 -36.2320807573206+0 36.2320807573206-0 25.6421567736933 28.3413311709242
+region		botsurf block 0 ${Lx} -${Ly} -${Lyy} 0 ${Lz}
+region		botsurf block 0 100.201737294071 -${Ly} -${Lyy} 0 ${Lz}
+region		botsurf block 0 100.201737294071 -36.2320807573206 -${Lyy} 0 ${Lz}
+region		botsurf block 0 100.201737294071 -36.2320807573206 -16.3628751807254 0 ${Lz}
+region		botsurf block 0 100.201737294071 -36.2320807573206 -16.3628751807254 0 53.9834879446175
+region		upsurf block 0 ${Lx} ${Lyy} ${Ly} 0 ${Lz}
+region		upsurf block 0 100.201737294071 ${Lyy} ${Ly} 0 ${Lz}
+region		upsurf block 0 100.201737294071 16.3628751807254 ${Ly} 0 ${Lz}
+region		upsurf block 0 100.201737294071 16.3628751807254 36.2320807573206 0 ${Lz}
+region		upsurf block 0 100.201737294071 16.3628751807254 36.2320807573206 0 53.9834879446175
+create_box	1 sim
+Created orthogonal box = (0 -36.2321 0) to (100.202 36.2321 53.9835)
+  1 by 1 by 1 MPI processor grid
+lattice 	bcc ${a0}  orient x 1 1 1 orient y -1 0 1 orient z 1 -2 1
+lattice 	bcc 3.3058  orient x 1 1 1 orient y -1 0 1 orient z 1 -2 1
+Lattice spacing in x,y,z = 5.72581 4.67511 5.39835
+create_atoms	1 region sim
+Created 21441 atoms
+group edge region simbox1
+320 atoms in group edge
+delete_atoms group edge
+Deleted 320 atoms, new total = 21121
+group pl region spl
+1069 atoms in group pl
+group upsurf1 region upsurf
+6236 atoms in group upsurf1
+group botsurf1 region botsurf
+6032 atoms in group botsurf1
+compute cdf all centro/atom bcc
+
+#variable Nu equal count(upsurf1)
+#variable Nb equal count(botsurf1)
+#variable Fxu equal ${F}/${Nu}
+#variable Fxb equal ${F}/${Nb}
+
+#compute cor all property/atom x y
+#variable theta atom 180*atan2(y,x)/PI
+#variable ss equal v_theta[1]
+#displace_atoms edge move  0 0 1 units lattice
+# ------------------------ FORCE FIELDS -----------------------
+pair_style	eam/fs
+pair_coeff * * Ta1_Ravelo_2013.eam.alloy Ta
+velocity all create 300.0 4928459 mom yes rot no dist gaussian
+
+fix 1 all nvt temp 300.0 300.0 100
+#------------------------- computation -------------------------
+#compute ss all displace/atom
+#compute splot pl displace/atom
+#----------------------Run Minimization-------------------------
+
+reset_timestep	0
+#timestep 1e-6
+thermo 10
+thermo_style custom step pe lx ly lz temp
+
+#dump 1 pl custom 400 dump.xyz id x y z c_splot[4] c_splot[3] c_splot[2] c_splot[1]
+#dump 1 pl dump.xyz id x y z c_splot[4] c_splot[3] c_splot[2] c_splot[1]
+dump			2  pl xyz 10 dumpperfect.xyz
+dump			1 upsurf1 custom 10 dumpperfect1.xyz id x y z c_cdf fx fy fz
+dump_modify 1 every 10
+dump_modify 2 every 10
+min_style cg
+minimize 1e-15 1e-15 5000 5000
+WARNING: Resetting reneighboring criteria during minimization (../min.cpp:168)
+Neighbor list info ...
+  2 neighbor list requests
+  update every 1 steps, delay 0 steps, check yes
+  master list distance cutoff = 7.3
+Memory usage per processor = 15.1272 Mbytes
+Step PotEng Lx Ly Lz Temp 
+       0   -168671.71    100.20174    72.464162    53.983488          300 
+      10   -168996.05    100.20174    72.464162    53.983488          300 
+      20   -169202.45    100.20174    72.464162    53.983488          300 
+      30   -169327.49    100.20174    72.464162    53.983488          300 
+      40   -169388.93    100.20174    72.464162    53.983488          300 
+      50   -169438.71    100.20174    72.464162    53.983488          300 
+      60    -169479.2    100.20174    72.464162    53.983488          300 
+      70   -169516.38    100.20174    72.464162    53.983488          300 
+      80    -169552.5    100.20174    72.464162    53.983488          300 
+      90   -169590.23    100.20174    72.464162    53.983488          300 
+     100   -169617.88    100.20174    72.464162    53.983488          300 
+     110   -169646.74    100.20174    72.464162    53.983488          300 
+     120   -169669.62    100.20174    72.464162    53.983488          300 
+     130   -169699.25    100.20174    72.464162    53.983488          300 
+     140   -169728.33    100.20174    72.464162    53.983488          300 
+     150   -169758.79    100.20174    72.464162    53.983488          300 
+     160   -169779.34    100.20174    72.464162    53.983488          300 
+     170    -169806.4    100.20174    72.464162    53.983488          300 
+     180   -169830.43    100.20174    72.464162    53.983488          300 
+     190   -169853.16    100.20174    72.464162    53.983488          300 
+     200   -169876.37    100.20174    72.464162    53.983488          300 
+     210   -169898.07    100.20174    72.464162    53.983488          300 
+     220   -169920.58    100.20174    72.464162    53.983488          300 
+     230   -169941.32    100.20174    72.464162    53.983488          300 
+     240   -169963.68    100.20174    72.464162    53.983488          300 
+     250   -169984.96    100.20174    72.464162    53.983488          300 
+     260   -170004.54    100.20174    72.464162    53.983488          300 
+     270   -170019.79    100.20174    72.464162    53.983488          300 
+     280   -170031.35    100.20174    72.464162    53.983488          300 
+     290   -170039.36    100.20174    72.464162    53.983488          300 
+     300   -170047.83    100.20174    72.464162    53.983488          300 
+     310   -170052.95    100.20174    72.464162    53.983488          300 
+     320   -170058.04    100.20174    72.464162    53.983488          300 
+     330   -170062.19    100.20174    72.464162    53.983488          300 
+     340   -170066.08    100.20174    72.464162    53.983488          300 
+     350   -170068.08    100.20174    72.464162    53.983488          300 
+     360   -170069.87    100.20174    72.464162    53.983488          300 
+     370    -170071.3    100.20174    72.464162    53.983488          300 
+     380   -170073.84    100.20174    72.464162    53.983488          300 
+     390   -170076.89    100.20174    72.464162    53.983488          300 
+     400   -170081.98    100.20174    72.464162    53.983488          300 
+     410   -170085.98    100.20174    72.464162    53.983488          300 
+     420   -170088.64    100.20174    72.464162    53.983488          300 
+     430   -170091.78    100.20174    72.464162    53.983488          300 
+     440   -170094.89    100.20174    72.464162    53.983488          300 
+     450   -170097.61    100.20174    72.464162    53.983488          300 
+     460   -170099.76    100.20174    72.464162    53.983488          300 
+     470   -170101.81    100.20174    72.464162    53.983488          300 
+     480   -170102.51    100.20174    72.464162    53.983488          300 
+     490   -170102.76    100.20174    72.464162    53.983488          300 
+     500   -170103.01    100.20174    72.464162    53.983488          300 
+     510   -170103.16    100.20174    72.464162    53.983488          300 
+     520   -170103.22    100.20174    72.464162    53.983488          300 
+     530   -170103.28    100.20174    72.464162    53.983488          300 
+     540   -170103.37    100.20174    72.464162    53.983488          300 
+     550   -170103.52    100.20174    72.464162    53.983488          300 
+     560   -170103.58    100.20174    72.464162    53.983488          300 
+     570    -170103.6    100.20174    72.464162    53.983488          300 
+     580   -170103.61    100.20174    72.464162    53.983488          300 
+     590   -170103.62    100.20174    72.464162    53.983488          300 
+     600   -170103.62    100.20174    72.464162    53.983488          300 
+     610   -170103.62    100.20174    72.464162    53.983488          300 
+     620   -170103.62    100.20174    72.464162    53.983488          300 
+     630   -170103.62    100.20174    72.464162    53.983488          300 
+     640   -170103.62    100.20174    72.464162    53.983488          300 
+     650   -170103.62    100.20174    72.464162    53.983488          300 
+     660   -170103.62    100.20174    72.464162    53.983488          300 
+     670   -170103.62    100.20174    72.464162    53.983488          300 
+     680   -170103.62    100.20174    72.464162    53.983488          300 
+     690   -170103.62    100.20174    72.464162    53.983488          300 
+     700   -170103.62    100.20174    72.464162    53.983488          300 
+     710   -170103.62    100.20174    72.464162    53.983488          300 
+     720   -170103.62    100.20174    72.464162    53.983488          300 
+     730   -170103.62    100.20174    72.464162    53.983488          300 
+     740   -170103.62    100.20174    72.464162    53.983488          300 
+     750   -170103.62    100.20174    72.464162    53.983488          300 
+     760   -170103.62    100.20174    72.464162    53.983488          300 
+     770   -170103.62    100.20174    72.464162    53.983488          300 
+     780   -170103.62    100.20174    72.464162    53.983488          300 
+     790   -170103.62    100.20174    72.464162    53.983488          300 
+     800   -170103.62    100.20174    72.464162    53.983488          300 
+     810   -170103.62    100.20174    72.464162    53.983488          300 
+     815   -170103.62    100.20174    72.464162    53.983488          300 
+
+Loop time of 58.5994 on 1 procs for 815 steps with 21121 atoms
+99.1% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = linesearch alpha is zero
+  Energy initial, next-to-last, final = 
+        -168671.710013     -170103.621359     -170103.621359
+  Force two-norm initial, final = 66.037 0.000111025
+  Force max component initial, final = 2.1042 1.89513e-005
+  Final line search alpha, max atom move = 0.5 9.47563e-006
+  Iterations, force evaluations = 815 1240
+
+MPI task timings breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 45.793     | 45.793     | 45.793     |   0.0 | 78.15
+Neigh   | 1.4851     | 1.4851     | 1.4851     |   0.0 |  2.53
+Comm    | 0.29002    | 0.29002    | 0.29002    |   0.0 |  0.49
+Output  | 9.8336     | 9.8336     | 9.8336     |   0.0 | 16.78
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1.198      |            |       |  2.04
+
+Nlocal:    21121 ave 21121 max 21121 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:    15388 ave 15388 max 15388 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:    880081 ave 880081 max 880081 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+FullNghs:  1.76016e+006 ave 1.76016e+006 max 1.76016e+006 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 1760156
+Ave neighs/atom = 83.3368
+Neighbor list builds = 33
+Dangerous builds = 0
+write_data restart.equil
+Neighbor list info ...
+  2 neighbor list requests
+  update every 1 steps, delay 10 steps, check yes
+  master list distance cutoff = 7.3
+run 0#start 0 stop 10000
+Memory usage per processor = 11.7551 Mbytes
+Step PotEng Lx Ly Lz Temp 
+     815   -170103.62    100.20174    72.464162    53.983488          300 
+
+Loop time of 0 on 1 procs for 0 steps with 21121 atoms
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timings breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:    21121 ave 21121 max 21121 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:    15389 ave 15389 max 15389 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:    880204 ave 880204 max 880204 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+FullNghs:  1.76016e+006 ave 1.76016e+006 max 1.76016e+006 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 1760156
+Ave neighs/atom = 83.3368
+Neighbor list builds = 0
+Dangerous builds = 0
+
+variable N equal count(all)
+print "Total number of atoms = ${N}"
+Total number of atoms = 21121
+print "Total number of atoms in upper surface= ${Nu}"

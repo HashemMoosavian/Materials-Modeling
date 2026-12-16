@@ -1,0 +1,4 @@
+T_K,B_report_Pa_s,B_from_report_chart_Pa_s,B_reanalysis_Pa_s,B_reanalysis_stderr,sigma0_reanalysis_MPa,r2_reanalysis
+100,2.37e-04,2.34e-04,1.78e-04,3.1e-05,137,0.94
+300,2.92e-04,3.05e-04,3.53e-04,1.9e-04,-289,0.63
+500,3.67e-04,4.17e-04,4.51e-04,1.1e-04,-409,0.90
