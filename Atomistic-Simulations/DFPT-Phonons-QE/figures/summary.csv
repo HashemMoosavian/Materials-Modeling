@@ -1,0 +1,5 @@
+run,max_freq_THz,max_freq_at_X_THz,max_freq_at_L_THz
+01_Si_diamond_PBE,15.25,13.51,14.45
+02_Ag_fcc_PBE,4.83,4.72,4.83
+03_Al_fcc_PBE,9.46,9.46,9.38
+04_Al_fcc_LDA,9.93,9.93,9.86

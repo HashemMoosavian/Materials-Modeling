@@ -1,0 +1,10 @@
+phonons of Al
+ &inputph
+  tr2_ph=1.0d-12,
+  prefix='Ag',
+  ldisp=.true.,
+  nq1=12, nq2=12, nq3=12
+  amass(1)=107.87,
+  outdir='/home/moosavian.mehr.sharif/QE/Ag/tempdir/',
+  fildyn='raw/dyn/Ag.dyn',
+ /

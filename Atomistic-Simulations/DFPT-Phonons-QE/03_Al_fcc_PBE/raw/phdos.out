@@ -1,0 +1,23 @@
+
+     Program MATDYN v.5.3.0 (svn rev. 11974) starts on 12Dec2017 at  0:52: 9 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI), running on     1 processors
+     Message from routine matdyn:
+     Z* not found in file C888.fc, TO-LO splitting at q=0 will be absent!
+     A direction for q was not specified:TO-LO splitting will be absent
+
+     MATDYN       :     0.17s CPU         0.44s WALL
+
+
+   This run was terminated on:   0:52:10  12Dec2017            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=

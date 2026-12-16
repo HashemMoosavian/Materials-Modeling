@@ -1,0 +1,20 @@
+
+     Program MATDYN v.5.3.0 (svn rev. 11974) starts on 12Dec2017 at 10:35:52 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI), running on     1 processors
+
+     MATDYN       :     0.21s CPU         0.25s WALL
+
+
+   This run was terminated on:  10:35:53  12Dec2017            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=

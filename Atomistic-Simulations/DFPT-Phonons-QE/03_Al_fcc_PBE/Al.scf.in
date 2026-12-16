@@ -1,0 +1,26 @@
+ &control
+    calculation='scf'
+    restart_mode='from_scratch',
+    tstress = .true.
+    tprnfor = .true.
+    prefix='Al',
+    pseudo_dir = '/share/apps/QE/upf_files/',
+    outdir='/home/moosavian.mehr.sharif/QE/Al/tempdir/'
+ /
+ &system
+    ibrav=  2, celldm(1) =7.67, nat=  1, ntyp= 1,
+    ecutwfc =40.0
+    occupations='smearing', smearing='marzari-vanderbilt', degauss=0.05
+    
+ /
+ &electrons
+    diagonalization='cg'
+    conv_thr =  1.0d-9
+    mixing_beta = 0.7
+ /
+ATOMIC_SPECIES
+ Al   26.98 Al.pbe-rrkj.UPF
+ATOMIC_POSITIONS 
+ Al  0.00 0.00 0.00
+K_POINTS AUTOMATIC
+12 12 12 0 0 0
