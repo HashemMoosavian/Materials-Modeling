@@ -1,0 +1,15 @@
+ SYSTEM = Diamond atom in a box 
+ IBRION = 2
+ POTIM  = 0.015
+ NFREE  = 2
+ NSW    = 1
+ ENCUT  = 310
+ ISMEAR = 1
+ SIGMA  = 0.2
+ ISIF   = 2
+ LREAL  = .False.
+ PREC   = Accurate
+ ALGO  = Fast
+ NELMIN = 6
+ EDIFF  = 1E-6
+

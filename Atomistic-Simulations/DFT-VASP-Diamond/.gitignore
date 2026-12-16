@@ -1,0 +1,7 @@
+.DS_Store
+._*
+POTCAR
+WAVECAR
+CHGCAR
+CHG
+vasprun.xml
