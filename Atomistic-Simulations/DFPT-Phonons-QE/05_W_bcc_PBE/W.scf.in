@@ -1,0 +1,24 @@
+ &control
+    calculation='scf'
+    restart_mode='from_scratch',
+    tstress = .true.
+    tprnfor = .true.
+    prefix='W',
+    pseudo_dir = '/share/apps/QE/upf_files/',
+    outdir='/home/moosavian.mehr.sharif/QE/tempdir/'
+ /
+ &system
+    ibrav= 3, celldm(1) =6.02, nat=  1, ntyp= 1,
+    ecutwfc =30.0
+    occupations='smearing', smearing='marzari-vanderbilt', degauss=0.05
+ /
+ &electrons
+    conv_thr =  1.0d-9
+    mixing_beta = 0.2
+     /
+ATOMIC_SPECIES
+ W   183.84  W.pbe-nsp-van.UPF
+ATOMIC_POSITIONS 
+ W  0.00 0.00 0.00
+K_POINTS AUTOMATIC
+8 8 8 0 0 0

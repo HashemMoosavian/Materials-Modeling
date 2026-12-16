@@ -1,0 +1,3 @@
+ &input
+   fildyn='raw/dyn/Ag.dyn', zasr='simple', flfrc='Ag.fc'
+ /

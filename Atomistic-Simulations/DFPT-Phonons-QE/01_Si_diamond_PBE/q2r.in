@@ -1,0 +1,3 @@
+ &input
+   fildyn='raw/dyn/Si.dyn', zasr='simple', flfrc='Si.fc'
+ /

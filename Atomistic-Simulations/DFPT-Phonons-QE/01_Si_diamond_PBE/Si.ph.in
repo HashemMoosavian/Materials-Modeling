@@ -1,0 +1,10 @@
+phonons of Diamond
+ &inputph
+  tr2_ph=1.0d-12,
+  prefix='Si',
+  ldisp=.true.,
+  nq1=8, nq2=8, nq3=8
+  amass(1)=28.0855,
+  outdir='/home/moosavian.mehr.sharif/QE/Si/tempdir/',
+  fildyn='raw/dyn/Si.dyn',
+ /

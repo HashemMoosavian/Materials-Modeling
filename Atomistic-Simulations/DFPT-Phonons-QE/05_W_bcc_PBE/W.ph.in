@@ -1,0 +1,10 @@
+phonons of Diamond
+ &inputph
+  tr2_ph=1.0d-12,
+  prefix='W',
+  ldisp=.true.,
+  nq1=8, nq2=8, nq3=8
+  amass(1)=183.84,
+  outdir='/home/moosavian.mehr.sharif/QE/tempdir/',
+  fildyn='raw/dyn/W.dyn',
+ /
