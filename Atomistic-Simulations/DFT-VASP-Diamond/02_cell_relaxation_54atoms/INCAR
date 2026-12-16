@@ -1,0 +1,13 @@
+SYSTEM = Diamond atom in a box 
+ IBRION = 2
+ NSW    = 100
+ ENCUT  = 580
+ ISMEAR = -5
+ SIGMA  = 0
+ ISIF   = 3
+ LREAL  = .False.
+ PREC   = Accurate
+ NELMIN = 6
+ EDIFF  = 1.0000E-8
+
+
