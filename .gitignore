@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+._*
+
+# Python
+__pycache__/
+
+# LaTeX build files (not *.out / *.log: simulation outputs use those extensions)
+*.aux
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
